@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infinite Middle Finger</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Archivo+Black&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #0a0a0a;
+            --bg-card: #1a1a1a;
+            --accent: #ff3366;
+            --accent-glow: rgba(255, 51, 102, 0.3);
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --border: #2a2a2a;
+        }
+
+        body {
+            font-family: 'Space Mono', monospace;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            overflow: hidden;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .app-container {
+            display: flex;
+            width: 100%;
+            height: 100vh;
+            position: relative;
+        }
+
+        .main-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: 2rem;
+        }
+
+        .header {
+            position: absolute;
+            top: 2rem;
+            left: 2rem;
+            z-index: 10;
+        }
+
+        .logo {
+            font-family: 'Archivo Black', sans-serif;
+            font-size: 2rem;
+            letter-spacing: -0.05em;
+            background: linear-gradient(135deg, var(--accent) 0%, #ff6b9d 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-transform: uppercase;
+        }
+
+        .hand-container {
+            position: relative;
+            width: 500px;
+            height: 500px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            filter: drop-shadow(0 0 40px var(--accent-glow));
+        }
+
+        .hand-wrapper {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hand {
+            font-size: 300px;
+            transition: all 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.5));
+        }
+
+        .hand.flipping {
+            transform: scale(1.1) rotate(15deg);
+        }
+
+        .donate-button {
+            position: absolute;
+            bottom: 3rem;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 1.2rem 3rem;
+            font-size: 1.2rem;
+            font-family: 'Archivo Black', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            border-radius: 50px;
+            box-shadow: 0 10px 40px var(--accent-glow);
+            transition: all 0.3s ease;
+            z-index: 100;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .donate-button:hover {
+            transform: translateX(-50%) translateY(-3px) scale(1.05);
+            box-shadow: 0 15px 60px var(--accent-glow);
+        }
+
+        .sidebar {
+            width: 400px;
+            background: var(--bg-card);
+            border-left: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .sidebar-header {
+            padding: 2rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .sidebar-title {
+            font-family: 'Archivo Black', sans-serif;
+            font-size: 1.5rem;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-subtitle {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .insults-feed {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .insults-feed::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .insults-feed::-webkit-scrollbar-track {
+            background: var(--bg-card);
+        }
+
+        .insults-feed::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        .insults-feed::-webkit-scrollbar-thumb:hover {
+            background: #3a3a3a;
+        }
+
+        .insult-item {
+            background: rgba(255, 51, 102, 0.05);
+            border-left: 3px solid var(--accent);
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            border-radius: 0 8px 8px 0;
+            animation: slideIn 0.5s ease-out;
+            line-height: 1.6;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .insult-text {
+            font-size: 1rem;
+            color: var(--text-primary);
+        }
+
+        .timestamp {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 0.5rem;
+            display: block;
+        }
+
+        .background-glow {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+            pointer-events: none;
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(1.1); }
+        }
+
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 300px;
+            }
+            .hand-container {
+                width: 400px;
+                height: 400px;
+            }
+            .hand {
+                font-size: 240px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .app-container {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                height: 40vh;
+                border-left: none;
+                border-top: 1px solid var(--border);
+            }
+            .main-section {
+                height: 60vh;
+            }
+            .hand-container {
+                width: 300px;
+                height: 300px;
+            }
+            .hand {
+                font-size: 180px;
+            }
+            .donate-button {
+                bottom: 1rem;
+                padding: 1rem 2rem;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="main-section">
+            <div class="header">
+                <div class="logo">Middle Finger</div>
+            </div>
+            
+            <div class="background-glow"></div>
+            
+            <div class="hand-container">
+                <div class="hand-wrapper">
+                    <div class="hand" id="hand">✋</div>
+                </div>
+            </div>
+
+            <a 
+                href="https://www.paypal.com/donate/?hosted_button_id=6GNVQCFJF8VJU" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                class="donate-button"
+            >
+                💸 Donate to Project
+            </a>
+        </div>
+
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-title">Live Insult Feed</div>
+                <div class="sidebar-subtitle">Endless existential reminders</div>
+            </div>
+            <div class="insults-feed" id="insultsFeed"></div>
+        </div>
+    </div>
+
+    <script>
+        const insultBank = [
+            "You're the human equivalent of a participation trophy.",
+            "Your life is like a software update—nobody asked for it.",
+            "You have all the charisma of a wet cardboard box.",
+            "Your potential peaked in the womb.",
+            "You're proof that not all dreams deserve to come true.",
+            "Your existence is the universe's way of saying 'oops'.",
+            "You're like a cloud—when you disappear, it's a beautiful day.",
+            "Your contribution to society is purely theoretical.",
+            "You're the 'skip intro' button of human interactions.",
+            "Your life story would be filed under 'fiction' because nobody would believe it's real.",
+            "You're living proof that mediocrity is a lifestyle choice.",
+            "Your resume is just a list of things you've almost accomplished.",
+            "You're the reason people believe in reincarnation—nobody wants to come back as you.",
+            "Your existence is a cautionary tale without the moral.",
+            "You're the human embodiment of 'reply all' on an email chain.",
+            "Your life goals are so low, they're basically buried.",
+            "You're what happens when ambition takes a permanent vacation.",
+            "Your epitaph will read: 'Tried nothing, succeeded at less'.",
+            "You're the typo in the book of life.",
+            "Your presence is an argument for minimalism.",
+            "You're the expired coupon of humanity.",
+            "Your dreams are more realistic when you're asleep.",
+            "You're the unsolicited advice nobody wanted.",
+            "Your future is so dim, it needs a flashlight.",
+            "You're the human equivalent of a buffering video.",
+            "Your accomplishments could fit on a Post-it note with room to spare.",
+            "You're what happens when potential meets couch.",
+            "Your life is the rough draft nobody asked to see.",
+            "You're the reason the word 'meh' was invented.",
+            "Your existence is background noise in everyone else's story.",
+            "You're the sequel nobody wanted.",
+            "Your impact on the world is comparable to a whisper in a hurricane.",
+            "You're the default settings of a human being.",
+            "Your legacy will be forgetting to save the document.",
+            "You're proof that everyone gets a turn, even when they shouldn't.",
+            "Your life is the director's cut with all the good parts removed.",
+            "You're the human version of a shrug emoji.",
+            "Your achievements are like a mirage—impressive from a distance, nothing up close.",
+            "You're what happens when someone hits 'cancel' instead of 'confirm'.",
+            "Your worth is negotiable, and declining.",
+            "You're the plot hole in your own life story.",
+            "Your existence is the answer to a question nobody asked.",
+            "You're the participation award for showing up to your own life.",
+            "Your potential is like your New Year's resolutions—dead by February.",
+            "You're the typo that autocorrect gave up on.",
+            "Your life is on easy mode and you're still losing.",
+            "You're the elevator music of human consciousness.",
+            "Your dreams are bigger than your follow-through, which isn't saying much.",
+            "You're what happens when someone clicks 'Skip Tutorial'.",
+            "Your contribution to history will be leaving no trace."
+        ];
+
+        const hand = document.getElementById('hand');
+        const insultsFeed = document.getElementById('insultsFeed');
+        let isFlipping = false;
+
+        // Hand flip animation
+        function flipHand() {
+            if (isFlipping) return;
+            isFlipping = true;
+            
+            hand.textContent = '🖕';
+            hand.classList.add('flipping');
+            
+            setTimeout(() => {
+                hand.textContent = '✋';
+                hand.classList.remove('flipping');
+                isFlipping = false;
+            }, 1000);
+        }
+
+        // Start flipping immediately
+        flipHand();
+        setInterval(flipHand, 2000);
+
+        // Generate and display insult
+        function addInsult() {
+            const randomInsult = insultBank[Math.floor(Math.random() * insultBank.length)];
+            const timestamp = new Date().toLocaleTimeString();
+            
+            const insultItem = document.createElement('div');
+            insultItem.className = 'insult-item';
+            insultItem.innerHTML = `
+                <div class="insult-text">${randomInsult}</div>
+                <span class="timestamp">${timestamp}</span>
+            `;
+            
+            // Add to top of feed
+            insultsFeed.insertBefore(insultItem, insultsFeed.firstChild);
+            
+            // Keep only last 20 insults
+            while (insultsFeed.children.length > 20) {
+                insultsFeed.removeChild(insultsFeed.lastChild);
+            }
+        }
+
+        // Start generating insults
+        addInsult();
+        setInterval(addInsult, 3000);
+    </script>
+</body>
+</html>
